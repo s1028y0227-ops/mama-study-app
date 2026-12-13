@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ママ用 学習アプリ</title>
+<style>
+  :root {
+    --bg: #fdf8f5;
+    --card: #ffffff;
+    --primary: #e07a5f;
+    --primary-dark: #c45d42;
+    --secondary: #3d405b;
+    --accent: #81b29a;
+    --warn: #f2cc8f;
+    --danger: #d9534f;
+    --text: #2b2d42;
+    --muted: #6c757d;
+    --border: #ede4de;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #e07a5f, #f29e7a);
+    color: #fff;
+    padding: 16px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(61, 64, 91, 0.1);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .home-btn {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(61, 64, 91, 0.04);
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--secondary);
+  }
+
+  .subject-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 540px) {
+    .subject-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .subject-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .subject-btn:active {
+    transform: scale(0.985);
+  }
+
+  .subject-btn:hover {
+    border-color: var(--primary);
+    box-shadow: 0 6px 18px rgba(224, 122, 95, 0.12);
+  }
+
+  .subject-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 4px;
+  }
+
+  .subject-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 7px;
+    background: #f1eae5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .mode-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    background: var(--secondary);
+    color: #fff;
+    border-color: var(--secondary);
+  }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 16px;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 0.95rem;
+    color: var(--text);
+    cursor: pointer;
+    line-height: 1.45;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #fff9f7;
+  }
+
+  .choice-btn.correct {
+    background: #e9f6ef;
+    border-color: var(--accent);
+    color: #1f5c3e;
+    font-weight: 700;
+  }
+
+  .choice-btn.wrong {
+    background: #fdf0ef;
+    border-color: var(--danger);
+    color: #8f2420;
+  }
+
+  .explanation-box {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8f6f4;
+    border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .explanation-box.is-wrong {
+    border-left-color: var(--danger);
+    background: #fff7f6;
+  }
+
+  .action-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-secondary {
+    background: #f2ede9;
+    color: var(--secondary);
+    border: none;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .notice {
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: #faf6f3;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <h1 id="app-title">ママ用 学習アプリ</h1>
+    <button class="home-btn" id="home-btn" onclick="goHome()" style="display:none;">科目一覧へ</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill" id="stat-total">全体正答率: 0%</div>
+    <div class="stat-pill" id="stat-wrong">要復習: 0問</div>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<script>
+const SUBJECTS = [
+  {
+    id: "public_health",
+    name: "公衆衛生学",
+    file: "./data/public_health.js",
+    globalKey: "PUBLIC_HEALTH_DATA",
+    desc: "保健統計・感染症・環境保健・地域保健"
+  },
+  {
+    id: "food_science_1",
+    name: "食品学1",
+    file: "./data/food_science_1.js",
+    globalKey: "FOOD_SCIENCE_1_DATA",
+    desc: "食品成分・栄養機能・炭水化物・脂質・たんぱく質"
+  },
+  {
+    id: "food_science_2",
+    name: "食品学2",
+    file: "./data/food_science_2.js",
+    globalKey: "FOOD_SCIENCE_2_DATA",
+    desc: "食品加工・保存・食品添加物・表示と安全性"
+  },
+  {
+    id: "nutrition",
+    name: "栄養学",
+    file: "./data/nutrition.js",
+    globalKey: "NUTRITION_DATA",
+    desc: "消化吸収・代謝・エネルギー・栄養素の働き"
+  }
+];
+
+const STORAGE_KEY = "mama_study_app_progress_v1";
+
+let state = {
+  progress: loadProgress(),
+  currentSubject: null,
+  mode: "all", // "all" | "wrong"
+  queue: [],
+  index: 0,
+  answered: false,
+  lastChoice: null,
+  lastCorrect: false,
+  sessionCorrect: 0,
+  sessionTotal: 0,
+  loadedQuestions: {}
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  } catch (e) {
+    // ストレージ制限時は無視
+  }
+}
+
+function getQuestionKey(subjectId, q, idx) {
+  return `${subjectId}::${q.id ?? idx}`;
+}
+
+function loadSubjectScript(subject) {
+  return new Promise((resolve, reject) => {
+    if (window[subject.globalKey]) {
+      resolve(window[subject.globalKey]);
+      return;
+    }
+    const existing = document.querySelector(`script[data-subject="${subject.id}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve(window[subject.globalKey] || []));
+      existing.addEventListener("error", () => reject(new Error(`${subject.file} の読み込みに失敗しました`)));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = subject.file;
+    script.async = true;
+    script.dataset.subject = subject.id;
+    script.onload = () => {
+      resolve(Array.isArray(window[subject.globalKey]) ? window[subject.globalKey] : []);
+    };
+    script.onerror = () => {
+      reject(new Error(`${subject.file} が見つからないか読み込めません`));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+async function preloadAllSubjects() {
+  await Promise.all(
+    SUBJECTS.map(async (subj) => {
+      try {
+        const list = await loadSubjectScript(subj);
+        state.loadedQuestions[subj.id] = list;
+      } catch (e) {
+        state.loadedQuestions[subj.id] = [];
+      }
+    })
+  );
+  updateHeaderStats();
+  if (!state.currentSubject) {
+    renderHome();
+  }
+}
+
+function updateHeaderStats() {
+  let totalAttempts = 0;
+  let totalCorrect = 0;
+  let wrongCount = 0;
+
+  SUBJECTS.forEach((subj) => {
+    const qs = state.loadedQuestions[subj.id] || [];
+    qs.forEach((q, idx) => {
+      const key = getQuestionKey(subj.id, q, idx);
+      const rec = state.progress[key];
+      if (rec) {
+        totalAttempts += rec.attempts || 0;
+        totalCorrect += rec.correct || 0;
+        if (rec.wrongFlag) wrongCount += 1;
+      }
+    });
+  });
+
+  const rate = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+  document.getElementById("stat-total").textContent = `全体正答率: ${rate}%`;
+  document.getElementById("stat-wrong").textContent = `要復習: ${wrongCount}問`;
+}
+
+function goHome() {
+  state.currentSubject = null;
+  document.getElementById("home-btn").style.display = "none";
+  document.getElementById("app-title").textContent = "ママ用 学習アプリ";
+  updateHeaderStats();
+  renderHome();
+}
+
+function renderHome() {
+  const app = document.getElementById("app");
+  const cardsHtml = SUBJECTS.map((subj) => {
+    const qs = state.loadedQuestions[subj.id] || [];
+    let mastered = 0;
+    qs.forEach((q, idx) => {
+      const rec = state.progress[getQuestionKey(subj.id, q, idx)];
+      if (rec && (rec.correct || 0) > 0 && !rec.wrongFlag) {
+        mastered += 1;
+      }
+    });
+    const pct = qs.length > 0 ? Math.round((mastered / qs.length) * 100) : 0;
+
+    return `
+      <button class="subject-btn" onclick="openSubject('${subj.id}')">
+        <div class="subject-name">${subj.name}</div>
+        <div class="subject-meta">${subj.desc}</div>
+        <div class="subject-meta" style="margin-top:6px;">問題数: ${qs.length}問 / 習得目安: ${pct}%</div>
+        <div class="progress-wrap">
+          <div class="progress-fill" style="width:${pct}%;"></div>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <h2 class="section-title">科目を選んで学習スタート</h2>
+      <div class="subject-grid">${cardsHtml}</div>
+      <div class="notice">
+        各科目の問題データは <code>./data/</code> フォルダ内のJSファイルから読み込みます。スキマ時間に1問ずつ進められます。
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">学習履歴のリセット</div>
+          <div class="subject-meta">正答数や「要復習」フラグを初期化します。</div>
+        </div>
+        <button class="btn-secondary" onclick="resetAllProgress()">履歴をリセット</button>
+      </div>
+    </div>
+  `;
+}
+
+function resetAllProgress() {
+  if (!confirm("すべての学習履歴をリセットしますか？")) return;
+  state.progress = {};
+  saveProgress();
+  updateHeaderStats();
+  renderHome();
+}
+
+async function openSubject(subjectId) {
+  const subj = SUBJECTS.find((s) => s.id === subjectId);
+  if (!subj) return;
+
+  state.currentSubject = subj;
+  state.mode = "all";
+  document.getElementById("home-btn").style.display = "inline-block";
+  document.getElementById("app-title").textContent = subj.name;
+
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <div class="empty-state">${subj.file} を読み込んでいます...</div>
+    </div>
+  `;
+
+  try {
+    const qs = await loadSubjectScript(subj);
+    state.loadedQuestions[subj.id] = qs;
+    startQuizSession("all", false);
+  } catch (err) {
+    document.getElementById("app").innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <p><strong>問題データを読み込めませんでした</strong></p>
+          <p>${err.message}</p>
+          <p class="subject-meta">同じ階層に <code>data/</code> フォルダと各JSファイルがあるか確認してください。</p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function startQuizSession(mode, shuffle) {
+  const subj = state.currentSubject;
+  const allQs = state.loadedQuestions[subj.id] || [];
+  state.mode = mode;
+
+  let list = allQs.map((q, idx) => ({ q, idx }));
+  if (mode === "wrong") {
+    list = list.filter(({ q, idx }) => {
+      const rec = state.progress[getQuestionKey(subj.id, q, idx)];
+      return rec && rec.wrongFlag;
+    });
+  }
+
+  if (shuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  state.queue = list;
+  state.index = 0;
+  state.answered = false;
+  state.lastChoice = null;
+  state.lastCorrect = false;
+  state.sessionCorrect = 0;
+  state.sessionTotal = 0;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const app = document.getElementById("app");
+  const subj = state.currentSubject;
+
+  const modeBar = `
+    <div class="mode-row">
+      <button class="chip-btn ${state.mode === "all" ? "active" : ""}" onclick="startQuizSession('all', false)">全問題</button>
+      <button class="chip-btn ${state.mode === "wrong" ? "active" : ""}" onclick="startQuizSession('wrong', false)">要復習のみ</button>
+      <button class="chip-btn" onclick="startQuizSession('${state.mode}', true)">シャッフル</button>
+    </div>
+  `;
+
+  if (state.queue.length === 0) {
+    app.innerHTML = `
+      ${modeBar}
+      <div class="card">
+        <div class="empty-state">
+          <p>${state.mode === "wrong" ? "現在「要復習」に該当する問題はありません。" : "この科目の問題データがありません。"}</p>
+          <button class="btn-secondary" onclick="startQuizSession('all', false)">全問題を表示</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.index >= state.queue.length) {
+    const acc = state.sessionTotal > 0 ? Math.round((state.sessionCorrect / state.sessionTotal) * 100) : 0;
+    app.innerHTML = `
+      ${modeBar}
+      <div class="card">
+        <h2 class="section-title">セッション完了！</h2>
+        <p>今回の回答: <strong>${state.sessionTotal}問</strong> 中 <strong>${state.sessionCorrect}問正解</strong>（正答率 ${acc}%）</p>
+        <div class="action-row">
+          <button class="btn-primary" onclick="startQuizSession('${state.mode}', false)">もう一度挑戦</button>
+          <button class="btn-secondary" onclick="goHome()">科目一覧へ</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const currentItem = state.queue[state.index];
+  const q = currentItem.q;
+  const choices = Array.isArray(q.choices) ? q.choices : [];
+  const answerIdx = typeof q.answer === "number" ? q.answer : 0;
+
+  const choicesHtml = choices.map((choice, cIdx) => {
+    let cls = "choice-btn";
+    if (state.answered) {
+      if (cIdx === answerIdx) cls += " correct";
+      else if (cIdx === state.lastChoice && !state.lastCorrect) cls += " wrong";
+    }
+    return `
+      <button class="${cls}" ${state.answered ? "disabled" : ""} onclick="selectAnswer(${cIdx})">
+        ${escapeHtml(choice)}
+      </button>
+    `;
+  }).join("");
+
+  const explanationHtml = state.answered ? `
+    <div class="explanation-box ${state.lastCorrect ? "" : "is-wrong"}">
+      <div style="font-weight:700;margin-bottom:4px;">
+        ${state.lastCorrect ? "正解！" : `不正解（正解: ${escapeHtml(choices[answerIdx] ?? "")}）`}
+      </div>
+      <div>${escapeHtml(q.explanation || "解説はありません。")}</div>
+    </div>
+  ` : "";
+
+  app.innerHTML = `
+    ${modeBar}
+    <div class="card">
+      <div class="q-header">
+        <span>第 ${state.index + 1} / ${state.queue.length} 問</span>
+        <span>${q.category ? escapeHtml(q.category) : subj.name}</span>
+      </div>
+      <div class="q-text">${escapeHtml(q.question || "")}</div>
+      <div class="choices">${choicesHtml}</div>
+      ${explanationHtml}
+      <div class="action-row">
+        ${state.answered
+          ? `<button class="btn-primary" onclick="nextQuestion()">${state.index + 1 < state.queue.length ? "次の問題へ" : "結果を見る"}</button>`
+          : `<button class="btn-secondary" onclick="nextQuestion()">スキップ</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function selectAnswer(choiceIdx) {
+  if (state.answered) return;
+  const subj = state.currentSubject;
+  const currentItem = state.queue[state.index];
+  const q = currentItem.q;
+  const answerIdx = typeof q.answer === "number" ? q.answer : 0;
+  const isCorrect = choiceIdx === answerIdx;
+
+  state.answered = true;
+  state.lastChoice = choiceIdx;
+  state.lastCorrect = isCorrect;
+  state.sessionTotal += 1;
+  if (isCorrect) state.sessionCorrect += 1;
+
+  const key = getQuestionKey(subj.id, q, currentItem.idx);
+  const prev = state.progress[key] || { attempts: 0, correct: 0, wrongFlag: false };
+  state.progress[key] = {
+    attempts: prev.attempts + 1,
+    correct: prev.correct + (isCorrect ? 1 : 0),
+    wrongFlag: !isCorrect
+  };
+  saveProgress();
+  updateHeaderStats();
+  renderQuiz();
+}
+
+function nextQuestion() {
+  state.index += 1;
+  state.answered = false;
+  state.lastChoice = null;
+  state.lastCorrect = false;
+  renderQuiz();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+preloadAllSubjects();
+</script>
+</body>
+</html>
